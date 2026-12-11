@@ -10,11 +10,102 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <!-- Tela de carregamento: estilizada aqui mesmo para aparecer antes do app (e se ele falhar). -->
+    <style>
+      html, body { margin: 0; height: 100%; background: #1a0f1f; color: #f6eef8; }
+      #root { height: 100%; }
+      .boot { min-height: 100%; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 24px; box-sizing: border-box; text-align: center;
+        font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        background: radial-gradient(ellipse at 50% 42%, #2e1839 0%, #1a0f1f 62%); }
+      .boot svg { width: min(240px, 56vw); height: auto; overflow: visible; }
+      .boot .globe { animation: boot-spin 18s linear infinite; transform-origin: 120px 120px; }
+      .boot .route { stroke-dasharray: 260; stroke-dashoffset: 260; animation: boot-draw 2.4s cubic-bezier(.6,.1,.3,1) infinite; }
+      .boot .city { animation: boot-pulse 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+      .boot .city.c2 { animation-delay: .8s; } .boot .city.c3 { animation-delay: 1.6s; }
+      .boot strong { font-family: 'Inter Tight', 'Inter', system-ui, sans-serif; font-weight: 300; font-size: clamp(30px, 6vw, 44px); letter-spacing: .01em; line-height: 1.05; }
+      .boot .msg { color: #b8a6c4; font-size: 15px; min-height: 1.5em; }
+      .boot .bar { width: min(220px, 60vw); height: 3px; border-radius: 3px; background: #33213d; overflow: hidden; }
+      .boot .bar i { display: block; width: 40%; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #ff8fa3, #ffd166); animation: boot-bar 1.4s ease-in-out infinite; }
+      .boot .fail { display: none; max-width: 440px; background: #2a1a32; border: 1px solid #44304f; border-radius: 14px; padding: 14px 18px; font-size: 14px; line-height: 1.5; color: #b8a6c4; text-align: left; }
+      .boot .fail b { color: #f6eef8; }
+      .boot .fail code { background: #1a0f1f; padding: 1px 6px; border-radius: 6px; color: #ffd166; }
+      .boot .fail button { margin-top: 10px; font: inherit; font-weight: 500; color: #2a0f19; background: #ff8fa3; border: 0; border-radius: 10px; padding: 8px 14px; cursor: pointer; min-height: 40px; }
+      .boot.failed .bar { display: none; } .boot.failed .fail { display: block; } .boot.failed .route, .boot.failed .city { animation: none; stroke-dashoffset: 0; } .boot.failed .globe { animation-play-state: paused; }
+      @keyframes boot-spin { to { transform: rotate(360deg); } }
+      @keyframes boot-draw { 0% { stroke-dashoffset: 260; } 55%, 80% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -260; } }
+      @keyframes boot-pulse { 0%, 100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.6); opacity: 1; } }
+      @keyframes boot-bar { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
+      @media (prefers-reduced-motion: reduce) { .boot * { animation: none !important; } .boot .route { stroke-dashoffset: 0; } }
+    </style>
   </head>
   <body>
     <div id="root">
-      <div class="boot"><strong>Itinerarium</strong><span>Carregando o seu roteiro…</span></div>
+      <div class="boot" id="boot" role="status" aria-live="polite">
+        <svg viewBox="0 0 240 240" aria-hidden="true">
+          <defs>
+            <radialGradient id="bg-globe" cx="38%" cy="32%" r="75%">
+              <stop offset="0" stop-color="#3b2149" />
+              <stop offset="1" stop-color="#1f1027" />
+            </radialGradient>
+            <radialGradient id="bg-glow" cx="50%" cy="50%" r="50%">
+              <stop offset=".72" stop-color="#ff8fa3" stop-opacity=".22" />
+              <stop offset="1" stop-color="#ff8fa3" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="120" cy="120" r="118" fill="url(#bg-glow)" />
+          <circle cx="120" cy="120" r="88" fill="url(#bg-globe)" stroke="#5a3f66" stroke-width="1" />
+          <g class="globe" fill="none" stroke="#5a3f66" stroke-width="1" opacity=".75">
+            <ellipse cx="120" cy="120" rx="30" ry="88" />
+            <ellipse cx="120" cy="120" rx="62" ry="88" />
+            <path d="M32 120h176M44 76h152M44 164h152" />
+          </g>
+          <path class="route" d="M72 118 C 98 70, 140 64, 158 96 S 178 140, 176 142" fill="none" stroke="#ff8fa3" stroke-width="2.5" stroke-linecap="round" />
+          <circle class="city" cx="72" cy="118" r="5" fill="#ff4d3d" />
+          <circle class="city c2" cx="158" cy="96" r="5" fill="#ffd166" />
+          <circle class="city c3" cx="176" cy="142" r="5" fill="#ff8fb8" />
+        </svg>
+        <strong>Itinerarium</strong>
+        <span class="msg" id="boot-msg">Carregando o seu roteiro…</span>
+        <div class="bar"><i></i></div>
+        <div class="fail" id="boot-fail">
+          <b>Não foi possível abrir o app.</b>
+          <div id="boot-why">Verifique a conexão e tente de novo.</div>
+          <button type="button" onclick="location.reload()">Tentar de novo</button>
+        </div>
+      </div>
     </div>
+    <script>
+      // Se o app não montar, a tela de carregamento explica o motivo em vez de girar para sempre.
+      (function () {
+        var steps = ['Carregando o seu roteiro…', 'Preparando o globo…', 'Calculando o orçamento…'];
+        var i = 0;
+        var tick = setInterval(function () {
+          var m = document.getElementById('boot-msg');
+          if (!m) return clearInterval(tick);
+          m.textContent = steps[++i % steps.length];
+        }, 1600);
+        function fail(why) {
+          var boot = document.getElementById('boot');
+          if (!boot) return;
+          clearInterval(tick);
+          boot.className += ' failed';
+          document.getElementById('boot-msg').textContent = 'Algo deu errado.';
+          if (why) document.getElementById('boot-why').innerHTML = why;
+        }
+        var SOURCE_HINT = 'O servidor está entregando o código-fonte, não o site compilado. No GitHub: <b>Settings → Pages → Source: GitHub Actions</b> e rode o workflow de deploy de novo.';
+        // erro ao baixar o script do app (ex.: 404, ou /src/main.tsx servido sem build)
+        window.addEventListener('error', function (e) {
+          var t = e.target;
+          if (t && t.tagName === 'SCRIPT') fail(/main\.tsx/.test(t.src) ? SOURCE_HINT : 'Um arquivo do app não carregou (<code>' + t.src.split('/').pop() + '</code>).');
+        }, true);
+        window.__itnBootFail = fail;
+        setTimeout(function () {
+          if (!document.getElementById('boot')) return;
+          var raw = document.querySelector('script[src$="main.tsx"]');
+          fail(raw ? SOURCE_HINT : 'Está demorando mais que o normal. A conexão pode estar lenta, ou algum bloqueador impediu os scripts.');
+        }, 20000);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

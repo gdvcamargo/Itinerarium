@@ -94,7 +94,7 @@ export default function App() {
             Este navegador não permite salvar dados aqui. Suas alterações valem só até fechar a aba. Use “Dados → Copiar JSON” para guardar.
           </div>
         )}
-        <Suspense fallback={<div className="boot"><span>Carregando…</span></div>}>
+        <Suspense fallback={<div className="boot"><span className="msg">Carregando…</span><div className="bar"><i /></div></div>}>
           {route === 'viagem' && <TripPage />}
           {route === 'planejar' && <PlanPage />}
           {route === 'analytics' && <AnalyticsPage />}
