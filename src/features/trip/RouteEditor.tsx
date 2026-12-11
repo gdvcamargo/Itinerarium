@@ -54,7 +54,7 @@ export function RouteEditor() {
       <section style={{ display: 'grid', gap: 6 }}>
         {first &&
           trip.travelers.map((t) => (
-            <IntlRow key={`in${t.id}`} travelerId={t.id} label={`${t.home.name} → ${first.name} · ${last.name} → volta`} />
+            <IntlRow key={`in${t.id}`} travelerId={t.id} dir="out" label={`Ida · ${t.home.name} → ${first.name}`} />
           ))}
 
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
@@ -71,9 +71,14 @@ export function RouteEditor() {
         </DndContext>
 
         {last && trip.travelers.length > 0 && (
-          <p className="faint" style={{ fontSize: 12, margin: '4px 0 0' }}>
-            Volta de {last.name} para casa incluída na passagem multi-destino de cada viajante.
-          </p>
+          <div style={{ display: 'grid', gap: 6, marginTop: 6 }}>
+            <small className="faint">
+              Volta para casa · {fmtDay(endDate(trip))}, dia {totalDays(trip)}
+            </small>
+            {trip.travelers.map((t) => (
+              <IntlRow key={`back${t.id}`} travelerId={t.id} dir="back" label={`Volta · ${last.name} → ${t.home.name}`} />
+            ))}
+          </div>
         )}
         {!trip.stops.length && <div className="empty">Nenhuma parada. Busque uma cidade abaixo ou clique no mapa.</div>}
       </section>
@@ -94,26 +99,29 @@ export function RouteEditor() {
   );
 }
 
-function IntlRow({ travelerId, label }: { travelerId: string; label: string }) {
+function IntlRow({ travelerId, label, dir }: { travelerId: string; label: string; dir: 'out' | 'back' }) {
   const trip = useTrip((s) => s.trip);
   const t = trip.travelers.find((x) => x.id === travelerId)!;
+  const key = dir === 'out' ? 'intlFlight' : 'returnFlight';
+  const statusKey = dir === 'out' ? 'intlFlightStatus' : 'returnFlightStatus';
+  const prices = t[key];
   return (
     <div className="leg" style={{ gridTemplateColumns: '22px minmax(0,1fr)' }}>
       <span className="dot" style={{ background: t.color, margin: 'auto' }} />
       <div className="row">
         <span style={{ color: 'var(--ink)' }}>{t.name}</span>
-        <span title="Valor total da passagem internacional: ida + volta">{label}</span>
+        <span>{label}</span>
         <span style={{ marginLeft: 'auto' }} className="num">
           <NumField
             width={96}
-            value={t.intlFlight[trip.scenario]}
+            value={prices[trip.scenario]}
             min={0}
-            label={`Passagem internacional de ${t.name}, ida + volta (${t.currency})`}
-            onChange={(v) => updateTraveler(t.id, { intlFlight: { ...t.intlFlight, [trip.scenario]: v } })}
+            label={`Passagem de ${dir === 'out' ? 'ida' : 'volta'} de ${t.name} (${t.currency})`}
+            onChange={(v) => updateTraveler(t.id, { [key]: { ...prices, [trip.scenario]: v } })}
           />
         </span>
         <span className="faint">{t.currency}</span>
-        <StatusSelect value={t.intlFlightStatus} onChange={(intlFlightStatus) => updateTraveler(t.id, { intlFlightStatus })} />
+        <StatusSelect value={t[statusKey]} onChange={(s) => updateTraveler(t.id, { [statusKey]: s })} />
       </div>
     </div>
   );

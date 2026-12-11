@@ -1,12 +1,29 @@
 import type { Trip } from '../domain/types';
 import { createSeedTrip } from './seed';
 
-export const CURRENT_VERSION = 1;
+export const CURRENT_VERSION = 2;
 
 type Migration = (t: Record<string, unknown>) => Record<string, unknown>;
 
 /** migrations[n] converte da versão n para n+1. */
-const migrations: Record<number, Migration> = {};
+const migrations: Record<number, Migration> = {
+  // v1 → v2: a passagem internacional (ida + volta num valor só) vira dois trechos; divide ao meio.
+  1: (t) => {
+    if (!Array.isArray(t.travelers)) return t;
+    const travelers = (t.travelers as Record<string, unknown>[]).map((tr) => {
+      if (tr.returnFlight) return tr;
+      const total = (tr.intlFlight ?? {}) as Record<string, number>;
+      const out: Record<string, number> = {};
+      const back: Record<string, number> = {};
+      for (const [k, v] of Object.entries(total)) {
+        out[k] = Math.round((Number(v) || 0) / 2);
+        back[k] = (Number(v) || 0) - out[k];
+      }
+      return { ...tr, intlFlight: out, returnFlight: back, returnFlightStatus: tr.intlFlightStatus ?? 'estimated' };
+    });
+    return { ...t, travelers };
+  },
+};
 
 /**
  * Converte qualquer versão salva para a atual e preenche campos ausentes
@@ -39,7 +56,11 @@ export function migrate(input: unknown): Trip {
   } as Trip;
   // garantias mínimas de forma
   trip.rates = { ...base.rates, ...(trip.rates ?? {}) };
-  trip.travelers = Array.isArray(trip.travelers) ? trip.travelers : [];
+  trip.travelers = (Array.isArray(trip.travelers) ? trip.travelers : []).map((tr) => ({
+    ...tr,
+    returnFlight: tr.returnFlight ?? { eco: 0, real: 0, cons: 0 },
+    returnFlightStatus: tr.returnFlightStatus ?? tr.intlFlightStatus ?? 'estimated',
+  }));
   trip.stops = Array.isArray(trip.stops) ? trip.stops : [];
   trip.legs = trip.legs && typeof trip.legs === 'object' ? trip.legs : {};
   trip.places = Array.isArray(trip.places) ? trip.places : [];

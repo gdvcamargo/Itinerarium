@@ -106,6 +106,17 @@ describe('rota → orçamento', () => {
   });
 });
 
+describe('passagens internacionais', () => {
+  it('ida e volta viram duas linhas por viajante', () => {
+    const trip = createSeedTrip();
+    const b = computeBudget(trip, 'real');
+    const g = b.lines.filter((l) => l.kind === 'flight' && l.refId === 'gabriel');
+    expect(g.map((l) => l.id)).toEqual(['flight:gabriel', 'flight-back:gabriel']);
+    expect(g[1].label).toContain('Tóquio → São Paulo');
+    expect(g.reduce((a, l) => a + l.brl, 0)).toBe(trip.travelers[0].intlFlight.real + trip.travelers[0].returnFlight.real);
+  });
+});
+
 describe('migrações', () => {
   it('carrega dados salvos v1 e completa campos faltantes', () => {
     const saved = JSON.parse(JSON.stringify(createSeedTrip()));
@@ -114,6 +125,22 @@ describe('migrações', () => {
     const t = migrate(saved);
     expect(t.shop).toEqual([]);
     expect(t.stops[0].nights).toBe(9);
+  });
+  it('v1 → v2: divide a passagem ida+volta em dois trechos sem mudar o total', () => {
+    const saved = JSON.parse(JSON.stringify(createSeedTrip()));
+    saved.version = 1;
+    for (const tr of saved.travelers) {
+      tr.intlFlight = { eco: 6001, real: 8000, cons: 10000 };
+      delete tr.returnFlight;
+      delete tr.returnFlightStatus;
+      tr.intlFlightStatus = 'booked';
+    }
+    const t = migrate(saved);
+    const g = t.travelers[0];
+    expect(g.intlFlight.eco + g.returnFlight.eco).toBe(6001);
+    expect(g.returnFlight.real).toBe(4000);
+    expect(g.returnFlightStatus).toBe('booked');
+    expect(t.version).toBe(2);
   });
   it('recusa versão futura', () => {
     expect(() => migrate({ version: 99 })).toThrow();

@@ -225,3 +225,21 @@ dialog.dlg::backdrop { background: rgb(10 4 14 / 0.6); }
 /* cabeçalho: depois das regras base para vencer a cascata */
 @media (max-width: 1600px) { .brand span { display: none; } }
 @media (max-width: 1240px) { .pills { display: none; } }
+
+/* voos internacionais no dia 1 e no último dia */
+ul.flights { list-style: none; margin: 4px 0 6px; padding: 6px 8px; display: grid; gap: 4px; border-radius: 8px; background: color-mix(in srgb, var(--rose) 8%, transparent); border: 1px dashed color-mix(in srgb, var(--rose) 35%, transparent); font-size: 13px; }
+ul.flights li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
+ul.flights .dot { display: inline-block; vertical-align: middle; }
+
+/* câmbio no topo do planejamento */
+.fxbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.fxbar .fxhead { display: grid; gap: 2px; margin-right: 4px; }
+.fxbar .fxhead b { font-family: var(--display); font-size: 16px; font-weight: 600; }
+.fxbar .fx { display: grid; gap: 3px; padding: 6px 12px; border-left: 1px solid var(--line); }
+.fxbar .fx label { display: flex; align-items: center; gap: 8px; }
+.fxbar .fx label > small { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.fxbar .fxval { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+.fxbar .fx > small { font-size: 12px; }
+.fxbar > .btn { margin-left: auto; }
+.fxbar .fxmsg { flex-basis: 100%; margin: 0; }
+@media (max-width: 700px) { .fxbar .fx { border-left: 0; padding: 4px 0; } .fxbar > .btn { margin-left: 0; } }

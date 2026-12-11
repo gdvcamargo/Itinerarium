@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { Fragment } from 'react';
 import { CURRENCY_LABEL, fmt, today } from '../../domain/money';
-import { CURRENCIES, SCENARIOS, STATUS_LABEL, type Currency, type RateRow, type ScenarioId, type Status } from '../../domain/types';
-import { fetchRates } from '../../services/external';
+import { CURRENCIES, SCENARIOS, STATUS_LABEL, type RateRow, type ScenarioId, type Status } from '../../domain/types';
+import { usedCurrencies } from './FxBar';
 import { addTraveler, removeTraveler, updateTraveler } from '../../store/actions';
 import { useTrip, useUi } from '../../store/useTrip';
-import { IconPlus, IconRefresh, IconTrash } from '../../ui/icons';
+import { IconPlus, IconTrash } from '../../ui/icons';
 import { CurrencySelect, NumField, TextField } from '../../ui/inputs';
 import { CitySearch } from '../trip/CitySearch';
 
@@ -23,26 +23,8 @@ const SOURCES: [string, string][] = [
 
 export function RatesSection() {
   const trip = useTrip((s) => s.trip);
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<string>();
   const update = useTrip((s) => s.update);
-
-  const refresh = async () => {
-    setBusy(true);
-    setMsg(undefined);
-    try {
-      const r = await fetchRates();
-      update((t) => {
-        for (const [c, v] of Object.entries(r.rates)) t.rates[c as Currency] = Math.round(v * 100000) / 100000;
-        t.ratesMeta = { source: 'api', sourceUrl: r.url, updatedAt: r.date };
-      });
-      setMsg(`Câmbio atualizado (BCE, ${r.date}). Ctrl+Z desfaz.`);
-    } catch {
-      setMsg('Sem acesso à internet daqui. Edite as taxas à mão.');
-    } finally {
-      setBusy(false);
-    }
-  };
+  const shown = new Set(usedCurrencies(trip));
 
   const setRow = (country: string, scenario: ScenarioId, patch: Partial<RateRow>) =>
     update((t) => {
@@ -55,22 +37,12 @@ export function RatesSection() {
     <section className="card" id="taxas">
       <header>
         <div>
-          <h2>Câmbio e diárias</h2>
-          <p>
-            Fonte do câmbio: {trip.ratesMeta.source === 'api' ? 'API do BCE' : trip.ratesMeta.source === 'seed' ? 'pesquisa inicial' : 'manual'}, {trip.ratesMeta.updatedAt}.
-          </p>
+          <h2>Diárias e outras moedas</h2>
+          <p>O câmbio das moedas da viagem fica no topo da página. Aqui ficam as outras moedas e a reserva de imprevistos.</p>
         </div>
-        <button className="btn" onClick={refresh} disabled={busy}>
-          <IconRefresh size={16} /> {busy ? 'Buscando…' : 'Atualizar câmbio pela internet'}
-        </button>
       </header>
-      {msg && (
-        <div className="banner" style={{ marginBottom: 12 }}>
-          {msg}
-        </div>
-      )}
       <div className="kpis" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
-        {CURRENCIES.filter((c) => c !== 'BRL').map((c) => (
+        {CURRENCIES.filter((c) => c !== 'BRL' && !shown.has(c)).map((c) => (
           <label className="f" key={c}>
             1 {c} ({CURRENCY_LABEL[c]}) em R$
             <NumField
@@ -186,22 +158,30 @@ export function TravelersSection() {
               Sai de: <b style={{ color: 'var(--ink)' }}>{t.home.name}</b>
               <CitySearch placeholder="Trocar cidade de origem…" onPick={(p) => updateTraveler(t.id, { home: { name: p.name, lat: p.lat, lng: p.lng } })} />
             </label>
-            {SCENARIOS.map((s) => (
-              <label className="f" key={s.id}>
-                Passagem {s.label.toLowerCase()} ({t.currency})
-                <NumField value={t.intlFlight[s.id]} min={0} onChange={(v) => updateTraveler(t.id, { intlFlight: { ...t.intlFlight, [s.id]: v } })} />
-              </label>
-            ))}
-            <label className="f">
-              Status da passagem
-              <select className="in" value={t.intlFlightStatus} onChange={(e) => updateTraveler(t.id, { intlFlightStatus: e.target.value as Status })}>
-                {(Object.keys(STATUS_LABEL) as Status[]).map((s) => (
-                  <option key={s} value={s}>
-                    {STATUS_LABEL[s]}
-                  </option>
-                ))}
-              </select>
-            </label>
+            {(['intlFlight', 'returnFlight'] as const).map((key) => {
+              const statusKey = key === 'intlFlight' ? 'intlFlightStatus' : 'returnFlightStatus';
+              const dir = key === 'intlFlight' ? 'Ida' : 'Volta';
+              return (
+                <Fragment key={key}>
+                  {SCENARIOS.map((s) => (
+                    <label className="f" key={s.id}>
+                      {dir} · {s.label.toLowerCase()} ({t.currency})
+                      <NumField value={t[key][s.id]} min={0} onChange={(v) => updateTraveler(t.id, { [key]: { ...t[key], [s.id]: v } })} />
+                    </label>
+                  ))}
+                  <label className="f">
+                    Status da {dir.toLowerCase()}
+                    <select className="in" value={t[statusKey]} onChange={(e) => updateTraveler(t.id, { [statusKey]: e.target.value as Status })}>
+                      {(Object.keys(STATUS_LABEL) as Status[]).map((s) => (
+                        <option key={s} value={s}>
+                          {STATUS_LABEL[s]}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </Fragment>
+              );
+            })}
             <div style={{ display: 'flex', alignItems: 'end' }}>
               <button
                 className="btn ghost danger"

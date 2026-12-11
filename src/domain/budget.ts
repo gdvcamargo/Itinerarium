@@ -167,21 +167,28 @@ export function computeBudget(trip: Trip, scenario: ScenarioId = trip.scenario):
     });
   };
 
-  // 1. passagens internacionais (por viajante)
+  // 1. passagens internacionais (por viajante): ida e volta, compradas antes da viagem (dia 0)
+  const firstStop = trip.stops[0];
+  const lastStop = trip.stops[trip.stops.length - 1];
   for (const t of trip.travelers) {
-    const brl = toBRL({ amount: t.intlFlight[scenario] ?? 0, currency: t.currency }, rates);
-    push({
-      id: `flight:${t.id}`,
-      kind: 'flight',
-      category: 'flight',
-      label: `Passagem internacional — ${t.name}`,
-      day: 0,
-      span: 1,
-      brl,
-      status: t.intlFlightStatus,
-      split: { kind: 'individual', travelerId: t.id },
-      refId: t.id,
-    });
+    const trips = [
+      { id: `flight:${t.id}`, label: `Ida — ${t.name}: ${t.home.name} → ${firstStop?.name ?? '…'}`, amount: t.intlFlight[scenario], status: t.intlFlightStatus },
+      { id: `flight-back:${t.id}`, label: `Volta — ${t.name}: ${lastStop?.name ?? '…'} → ${t.home.name}`, amount: t.returnFlight?.[scenario], status: t.returnFlightStatus ?? t.intlFlightStatus },
+    ];
+    for (const f of trips) {
+      push({
+        id: f.id,
+        kind: 'flight',
+        category: 'flight',
+        label: f.label,
+        day: 0,
+        span: 1,
+        brl: toBRL({ amount: f.amount ?? 0, currency: t.currency }, rates),
+        status: f.status,
+        split: { kind: 'individual', travelerId: t.id },
+        refId: t.id,
+      });
+    }
   }
 
   // 2. custos automáticos por parada (diárias × noites)

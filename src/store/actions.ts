@@ -157,8 +157,10 @@ export function addTraveler() {
       currency: 'BRL',
       color: PALETTE[n % PALETTE.length],
       home: { name: 'São Paulo (GRU)', lat: -23.4356, lng: -46.4731 },
-      intlFlight: { eco: 6000, real: 8000, cons: 10000 },
+      intlFlight: { eco: 3300, real: 3800, cons: 4500 },
       intlFlightStatus: 'estimated',
+      returnFlight: { eco: 3200, real: 3700, cons: 4500 },
+      returnFlightStatus: 'estimated',
     };
     t.travelers.push(tr);
   });

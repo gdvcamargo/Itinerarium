@@ -11,6 +11,7 @@ import { useBudget, useSchedule } from '../../ui/hooks';
 import { IconClose, IconGlobe, IconMap, IconPause, IconPlay, IconStreet, MODE_ICON } from '../../ui/icons';
 import { Seg } from '../../ui/inputs';
 import GlobeView from './GlobeView';
+import { FlightNote } from '../shared/FlightNote';
 import { buildArcs, buildPoints, MODE_COLOR } from './mapData';
 import { RouteEditor } from './RouteEditor';
 import { StopDetail } from './StopDetail';
@@ -209,6 +210,7 @@ function DayInfo({ day, onClose, cumulative }: { day: number; onClose: () => voi
   const date = addDays(trip.startDate, day - 1);
   const places = trip.places.filter((p) => p.day === day && p.status !== 'idea');
   const arriving = sched.find((x) => x.dayStart === day && x.index > 0);
+  const isLast = day > 1 && day === totalDays(trip);
   const c = cumulative[day];
   return (
     <div className="dayinfo" role="status" aria-live="polite">
@@ -220,12 +222,14 @@ function DayInfo({ day, onClose, cumulative }: { day: number; onClose: () => voi
           <h3>
             {arriving ? `Chegada em ${s?.name}` : s?.name}
             {day === 1 && ' — começo da viagem'}
+            {isLast && ' — volta para casa'}
           </h3>
         </div>
         <button className="btn ghost icon" aria-label="Fechar" onClick={onClose}>
           <IconClose />
         </button>
       </div>
+      {(day === 1 || isLast) && <FlightNote dir={day === 1 ? 'out' : 'back'} />}
       <ul>
         {places.map((p) => (
           <li key={p.id}>

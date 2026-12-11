@@ -138,7 +138,7 @@ const rateTables: Record<string, RateTable> = {
 export function createSeedTrip(): Trip {
   // structuredClone: o seed nunca pode ser mutado por quem edita a viagem
   return structuredClone<Trip>({
-    version: 1,
+    version: 2,
     id: 'china-japao-2027',
     name: 'China + Japão 2027',
     startDate: '2027-12-01',
@@ -157,8 +157,10 @@ export function createSeedTrip(): Trip {
         home: { name: 'São Paulo (GRU)', lat: -23.4356, lng: -46.4731 },
         // Multi-destino GRU → PEK + HND/NRT → GRU. Só ida (mín. vistos em 2026): GRU→PEK R$ 3.300–3.800,
         // TYO→GRU R$ 3.300–3.500. Dezembro é alta temporada, então o realista fica acima da soma dos mínimos.
-        intlFlight: { eco: 6500, real: 7500, cons: 9000 },
+        intlFlight: { eco: 3300, real: 3800, cons: 4500 },
         intlFlightStatus: 'estimated',
+        returnFlight: { eco: 3200, real: 3700, cons: 4500 },
+        returnFlightStatus: 'estimated',
       },
       {
         id: 'gustavo',
@@ -168,8 +170,10 @@ export function createSeedTrip(): Trip {
         home: { name: 'Houston (IAH)', lat: 29.9902, lng: -95.3368 },
         // Multi-destino IAH → PEK + HND/NRT → IAH. Só ida (mín. vistos em 2026): IAH→PEK US$ 405–630
         // (sem voo direto), TYO→IAH US$ 285–700 (United/ANA têm direto Narita–Houston, mais caro).
-        intlFlight: { eco: 800, real: 1050, cons: 1350 },
+        intlFlight: { eco: 450, real: 575, cons: 725 },
         intlFlightStatus: 'estimated',
+        returnFlight: { eco: 350, real: 475, cons: 625 },
+        returnFlightStatus: 'estimated',
       },
     ],
     stops,

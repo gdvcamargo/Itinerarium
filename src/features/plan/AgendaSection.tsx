@@ -7,6 +7,7 @@ import { addPlace } from '../../store/actions';
 import { useTrip } from '../../store/useTrip';
 import { useSchedule } from '../../ui/hooks';
 import { IconPlus } from '../../ui/icons';
+import { FlightNote } from '../shared/FlightNote';
 import { PlaceRow } from '../shared/PlaceRow';
 
 export function AgendaSection() {
@@ -46,6 +47,7 @@ export function AgendaSection() {
                   <i className="dot" style={{ background: s ? countryColor(s.country) : 'var(--line)' }} />
                   <b>{travel ? `${sched[travel.index - 1].name} → ${travel.name}` : s?.name}</b>
                 </div>
+                {(d === 1 || d === days) && <FlightNote dir={d === 1 ? 'out' : 'back'} />}
                 {editing ? (
                   <>
                     {places.map((p) => (

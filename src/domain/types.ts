@@ -61,9 +61,12 @@ export interface Traveler {
   currency: Currency;
   color: string;
   home: { name: string; lat: number; lng: number };
-  /** Passagem internacional ida+volta (multi-destino) por cenário, na moeda do viajante. */
+  /** Passagem internacional de ida (casa → primeira parada), por cenário, na moeda do viajante. */
   intlFlight: Record<ScenarioId, number>;
   intlFlightStatus: Status;
+  /** Passagem de volta (última parada → casa), por cenário, na moeda do viajante. */
+  returnFlight: Record<ScenarioId, number>;
+  returnFlightStatus: Status;
 }
 
 export interface Stop {
