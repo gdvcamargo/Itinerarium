@@ -1,0 +1,182 @@
+import type { ChecklistItem, Expense, Place, RateTable, ShopItem, Stop, Trip } from '../domain/types';
+
+// Valores revisados em 11/12/2026 para uma viagem em dez/2027. Fontes no README e em cada tabela.
+const UPDATED = '2026-12-11';
+
+const SRC = {
+  cnCost: 'https://www.trip.com/guide/info/trip-to-china-cost.html',
+  jpHotel: 'https://www.japantripcost.com/blog/average-hotel-prices-tokyo-2026',
+  shinkansen: 'https://ekitan.com/en/article/tokyo-to-kyoto-shinkansen',
+  fx: 'https://www.poundsterlinglive.com/data/currencies/usd-pairs/USDCNY-exchange-rate/history/2026',
+  gruChina: 'https://www.melhoresdestinos.com.br/promocao/china-bom-preco-voos-pequim-5616',
+};
+
+const stops: Stop[] = [
+  { id: 'pek', name: 'Pequim', country: 'CN', lat: 39.9042, lng: 116.4074, nights: 4, notes: 'Hotel perto de Wangfujing / Dongcheng' },
+  { id: 'xian', name: "Xi'an", country: 'CN', lat: 34.3416, lng: 108.9398, nights: 3, notes: 'Centro, perto da Torre do Sino' },
+  { id: 'ctu', name: 'Chengdu', country: 'CN', lat: 30.5728, lng: 104.0668, nights: 3, notes: 'Perto de Chunxi Road' },
+  { id: 'sha', name: 'Xangai', country: 'CN', lat: 31.2304, lng: 121.4737, nights: 4, notes: "People's Square / Bund" },
+  { id: 'tyo', name: 'Tóquio', country: 'JP', lat: 35.6762, lng: 139.6503, nights: 3, notes: 'Shinjuku ou Ueno (business hotel)' },
+  { id: 'kyo', name: 'Quioto', country: 'JP', lat: 35.0116, lng: 135.7681, nights: 2, notes: 'Perto da estação de Quioto' },
+  { id: 'tyo2', name: 'Tóquio', country: 'JP', lat: 35.6812, lng: 139.7671, nights: 1, notes: 'Última noite perto de Ginza/Tóquio Station → Haneda' },
+];
+
+const P = (
+  id: string,
+  stopId: string,
+  day: number,
+  name: string,
+  kind: string,
+  amount: number,
+  currency: 'CNY' | 'JPY',
+  priority: Place['priority'],
+  notes?: string,
+  status: Place['status'] = 'planned',
+): Place => ({ id, stopId, day, name, kind, price: { amount, currency }, priority, status, notes });
+
+const places: Place[] = [
+  P('p01', 'pek', 1, 'Templo do Céu (Tiantan)', 'História', 34, 'CNY', 'high', 'Metrô linha 5, Tiantan Dongmen'),
+  P('p02', 'pek', 2, 'Cidade Proibida', 'Patrimônio mundial', 60, 'CNY', 'must', 'Reserva obrigatória com passaporte, abre 7 dias antes'),
+  P('p03', 'pek', 2, 'Praça Tiananmen', 'História', 0, 'CNY', 'must', 'Reserva gratuita online'),
+  P('p04', 'pek', 3, 'Grande Muralha — Mutianyu + teleférico', 'Maravilha do mundo', 180, 'CNY', 'must', 'Ingresso 40 + teleférico/tobogã ~140'),
+  P('p05', 'pek', 4, 'Palácio de Verão', 'Cultura', 30, 'CNY', 'medium'),
+  P('p06', 'pek', 4, 'Distrito de arte 798', 'Arte', 0, 'CNY', 'medium'),
+  P('p07', 'xian', 5, 'Bairro Muçulmano (noite)', 'Gastronomia', 0, 'CNY', 'high'),
+  P('p08', 'xian', 6, 'Guerreiros de Terracota', 'Arqueologia', 120, 'CNY', 'must', 'Metrô linha 9 + ônibus'),
+  P('p09', 'xian', 7, 'Muralha da cidade (de bicicleta)', 'História', 54, 'CNY', 'high', 'Bicicleta ~45 CNY à parte'),
+  P('p10', 'ctu', 8, 'Kuanzhai Xiangzi', 'Cultura', 0, 'CNY', 'medium'),
+  P('p11', 'ctu', 9, 'Base de Pesquisa dos Pandas Gigantes', 'Natureza', 55, 'CNY', 'must', 'Chegar na abertura, pandas ativos de manhã'),
+  P('p12', 'ctu', 10, 'Buda Gigante de Leshan (bate-volta)', 'Patrimônio mundial', 190, 'CNY', 'high', 'Ingresso 80 + trem ida e volta ~110'),
+  P('p13', 'sha', 11, 'The Bund à noite', 'Cartão-postal', 0, 'CNY', 'must'),
+  P('p14', 'sha', 12, 'Cruzeiro no Rio Huangpu', 'Passeio', 120, 'CNY', 'high'),
+  P('p15', 'sha', 12, 'Nanjing Road', 'Compras', 0, 'CNY', 'medium'),
+  P('p16', 'sha', 13, 'Jardim Yu (Yuyuan)', 'Tradição', 40, 'CNY', 'high'),
+  P('p17', 'sha', 13, 'Templo do Buda de Jade', 'Espiritualidade', 20, 'CNY', 'medium'),
+  P('p18', 'sha', 14, 'Shanghai Tower — mirante 118º andar', 'Arquitetura', 180, 'CNY', 'high'),
+  P('p19', 'tyo', 15, 'Shibuya Crossing + Shinjuku', 'Metrópole', 0, 'JPY', 'must'),
+  P('p20', 'tyo', 16, 'Senso-ji (Asakusa)', 'Tradição', 0, 'JPY', 'must'),
+  P('p21', 'tyo', 16, 'Tokyo Skytree', 'Mirante', 3100, 'JPY', 'high'),
+  P('p22', 'tyo', 16, 'Akihabara', 'Tecnologia', 0, 'JPY', 'medium'),
+  P('p23', 'tyo', 17, 'Santuário Meiji Jingu + Harajuku', 'Cultura', 0, 'JPY', 'must'),
+  P('p24', 'tyo', 17, 'teamLab Planets', 'Arte digital', 4200, 'JPY', 'high', 'Comprar com antecedência'),
+  P('p25', 'kyo', 18, 'Fushimi Inari Taisha', 'Tradição', 0, 'JPY', 'must', 'Ir cedo para evitar multidão'),
+  P('p26', 'kyo', 19, 'Kinkaku-ji (Pavilhão Dourado)', 'Patrimônio', 500, 'JPY', 'must'),
+  P('p27', 'kyo', 19, 'Bosque de bambu de Arashiyama + Tenryu-ji', 'Natureza', 500, 'JPY', 'high'),
+  P('p28', 'kyo', 19, 'Gion à noite', 'Tradição', 0, 'JPY', 'medium'),
+  P('p29', 'tyo2', 20, 'Nara: parque dos cervos + Todai-ji (bate-volta)', 'Patrimônio', 2240, 'JPY', 'high', 'Ingresso 800 + JR ida e volta ~1.440'),
+  P('p30', 'tyo2', 21, 'Tsukiji Outer Market + Ginza', 'Gastronomia', 0, 'JPY', 'high'),
+  P('p31', 'ctu', 9, 'Ópera de Sichuan (troca de máscaras)', 'Espetáculo', 180, 'CNY', 'low', undefined, 'idea'),
+  P('p32', 'sha', 13, 'Shanghai Disneyland', 'Parque', 599, 'CNY', 'low', undefined, 'idea'),
+  P('p33', 'tyo', 17, 'Shibuya Sky', 'Mirante', 2500, 'JPY', 'medium', undefined, 'idea'),
+  P('p34', 'tyo', 16, 'Bate-volta ao Monte Fuji (Kawaguchiko)', 'Natureza', 6000, 'JPY', 'medium', 'Ônibus ida e volta ~4.000 + extras', 'idea'),
+];
+
+const E = (e: Omit<Expense, 'source' | 'updatedAt'> & { sourceUrl?: string }): Expense => ({
+  source: 'seed',
+  updatedAt: UPDATED,
+  ...e,
+});
+
+const expenses: Expense[] = [
+  E({ id: 'e01', category: 'docs', description: 'Seguro viagem 21 dias — Gabriel', qty: 1, unit: { amount: 450, currency: 'BRL' }, split: { kind: 'individual', travelerId: 'gabriel' }, status: 'estimated' }),
+  E({ id: 'e02', category: 'docs', description: 'Seguro viagem 21 dias — Gustavo', qty: 1, unit: { amount: 90, currency: 'USD' }, split: { kind: 'individual', travelerId: 'gustavo' }, status: 'estimated' }),
+  E({ id: 'e03', category: 'docs', description: 'Visto chinês — Gustavo (EUA não tem isenção)', qty: 1, unit: { amount: 185, currency: 'USD' }, split: { kind: 'individual', travelerId: 'gustavo' }, status: 'estimated', sourceUrl: 'https://www.visaforchina.cn/' }),
+  E({ id: 'e04', category: 'docs', description: 'Visto chinês — Gabriel (isento até 31/12/2028)', qty: 1, unit: { amount: 0, currency: 'BRL' }, split: { kind: 'individual', travelerId: 'gabriel' }, status: 'paid', sourceUrl: 'https://en.people.cn/n3/2026/1202/c90000-20525242.html' }),
+  E({ id: 'e05', category: 'connectivity', description: 'eSIM China com roaming + Japão (2 celulares)', qty: 2, unit: { amount: 30, currency: 'USD' }, split: { kind: 'shared' }, status: 'estimated' }),
+];
+
+const shop: ShopItem[] = [
+  { id: 's01', name: 'Chás de Sichuan / Pu’er', stopId: 'ctu', price: { amount: 300, currency: 'CNY' }, travelerId: 'gabriel', bought: false },
+  { id: 's02', name: 'Lembranças de Xi’an', stopId: 'xian', price: { amount: 200, currency: 'CNY' }, travelerId: 'gabriel', bought: false },
+  { id: 's03', name: 'Eletrônicos / gadgets em Akihabara', stopId: 'tyo', price: { amount: 15000, currency: 'JPY' }, travelerId: 'gabriel', bought: false },
+  { id: 's04', name: 'Presentes e gadgets', stopId: 'tyo', price: { amount: 200, currency: 'USD' }, travelerId: 'gustavo', bought: false },
+];
+
+const C = (id: string, text: string, travelerId?: string, dueMonth?: string): ChecklistItem => ({ id, text, done: false, travelerId, dueMonth });
+
+const checklist: ChecklistItem[] = [
+  C('c01', 'Passaporte com chip válido até depois de jun/2028 (o Japão exige passaporte eletrônico)', 'gabriel', '2027-06'),
+  C('c02', 'Visto chinês: EUA não têm isenção e o trânsito de 240h não cobre 14 dias', 'gustavo', '2027-09'),
+  C('c03', 'Comprar passagem multi-destino: chegada em Pequim e volta saindo de Tóquio', undefined, '2027-06'),
+  C('c04', 'Instalar Alipay e WeChat Pay e vincular cartão internacional', undefined, '2027-10'),
+  C('c05', 'eSIM com roaming ou VPN (Google e WhatsApp são bloqueados na China)', undefined, '2027-11'),
+  C('c06', 'Reservar Cidade Proibida (abre 7 dias antes, com passaporte)', undefined, '2027-11'),
+  C('c07', 'Comprar trens no Trip.com/12306 (vendas abrem ~15 dias antes)', undefined, '2027-11'),
+  C('c08', 'Comprar ingresso do teamLab Planets', undefined, '2027-11'),
+  C('c09', 'Contratar seguro viagem', undefined, '2027-10'),
+  C('c10', 'Roupas de inverno: Pequim chega a −10 °C em dezembro', undefined, '2027-11'),
+  C('c11', 'Evitar 28/12–03/01 no Japão (alta temporada, atrações fechadas no Ano-Novo)'),
+];
+
+const T = (label: string, currency: RateTable['eco']['currency'], eco: number[], real: number[], cons: number[], sourceUrl?: string): RateTable => ({
+  label,
+  eco: { currency, lodging: eco[0], food: eco[1], local: eco[2] },
+  real: { currency, lodging: real[0], food: real[1], local: real[2] },
+  cons: { currency, lodging: cons[0], food: cons[1], local: cons[2] },
+  source: 'seed',
+  sourceUrl,
+  updatedAt: UPDATED,
+});
+
+// [diária do quarto, comida/pessoa/dia, transporte local/pessoa/dia]
+const rateTables: Record<string, RateTable> = {
+  CN: T('China', 'CNY', [200, 70, 20], [320, 110, 35], [420, 150, 50], SRC.cnCost),
+  JP: T('Japão', 'JPY', [9000, 3500, 800], [13000, 5000, 1200], [17000, 7000, 1600], SRC.jpHotel),
+  HK: T('Hong Kong (em CNY)', 'CNY', [450, 120, 30], [650, 180, 45], [900, 250, 60]),
+  KR: T('Coreia do Sul', 'KRW', [70000, 30000, 6000], [100000, 45000, 9000], [140000, 65000, 12000]),
+  TW: T('Taiwan (em USD)', 'USD', [45, 15, 4], [70, 25, 6], [100, 35, 10]),
+  TH: T('Tailândia', 'THB', [900, 400, 100], [1500, 700, 200], [2500, 1100, 350]),
+  VN: T('Vietnã (em USD)', 'USD', [25, 10, 3], [45, 18, 5], [70, 28, 8]),
+  SG: T('Singapura (em USD)', 'USD', [90, 25, 6], [140, 40, 10], [200, 60, 15]),
+};
+
+export function createSeedTrip(): Trip {
+  // structuredClone: o seed nunca pode ser mutado por quem edita a viagem
+  return structuredClone<Trip>({
+    version: 1,
+    id: 'china-japao-2027',
+    name: 'China + Japão 2027',
+    startDate: '2027-12-01',
+    baseCurrency: 'BRL',
+    // BRL por unidade: USD/BRL 5,50 (Focus fim de 2027), USD/CNY 6,65, USD/JPY 160 (dez/2026)
+    rates: { BRL: 1, USD: 5.5, CNY: 0.8271, JPY: 0.03438, EUR: 6.38, KRW: 0.00393, THB: 0.1667 },
+    ratesMeta: { source: 'seed', sourceUrl: SRC.fx, updatedAt: UPDATED },
+    scenario: 'real',
+    contingencyPct: 10,
+    travelers: [
+      {
+        id: 'gabriel',
+        name: 'Gabriel',
+        currency: 'BRL',
+        color: '#d28e05',
+        home: { name: 'São Paulo (GRU)', lat: -23.4356, lng: -46.4731 },
+        intlFlight: { eco: 6000, real: 8000, cons: 10000 },
+        intlFlightStatus: 'estimated',
+      },
+      {
+        id: 'gustavo',
+        name: 'Gustavo',
+        currency: 'USD',
+        color: '#338ced',
+        home: { name: 'Los Angeles (LAX)', lat: 33.9416, lng: -118.4085 },
+        intlFlight: { eco: 1050, real: 1300, cons: 1600 },
+        intlFlightStatus: 'estimated',
+      },
+    ],
+    stops,
+    legs: {
+      'pek>xian': { mode: 'train', price: { amount: 515, currency: 'CNY' }, durationH: 4.5, carrier: 'G-train 2ª classe', status: 'estimated' },
+      'xian>ctu': { mode: 'train', price: { amount: 263, currency: 'CNY' }, durationH: 3.3, carrier: 'G-train 2ª classe (Qinling)', status: 'estimated' },
+      'ctu>sha': { mode: 'flight', status: 'estimated', notes: 'TFU → SHA; trem noturno é alternativa' },
+      'sha>tyo': { mode: 'flight', status: 'estimated', carrier: 'Spring / Peach (low-cost)', notes: 'PVG → NRT/HND' },
+      'tyo>kyo': { mode: 'train', price: { amount: 14170, currency: 'JPY' }, durationH: 2.25, carrier: 'Shinkansen Nozomi', status: 'estimated', notes: SRC.shinkansen },
+      'kyo>tyo2': { mode: 'train', price: { amount: 14170, currency: 'JPY' }, durationH: 2.25, carrier: 'Shinkansen Nozomi', status: 'estimated' },
+    },
+    places,
+    expenses,
+    shop,
+    checklist,
+    savings: { startMonth: '2026-12', deposits: [] },
+    rateTables,
+  });
+}
