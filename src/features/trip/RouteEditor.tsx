@@ -54,7 +54,7 @@ export function RouteEditor() {
       <section style={{ display: 'grid', gap: 6 }}>
         {first &&
           trip.travelers.map((t) => (
-            <IntlRow key={`in${t.id}`} travelerId={t.id} label={`${t.home.name} → ${first.name}`} />
+            <IntlRow key={`in${t.id}`} travelerId={t.id} label={`${t.home.name} → ${first.name} · ${last.name} → volta`} />
           ))}
 
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
@@ -102,13 +102,13 @@ function IntlRow({ travelerId, label }: { travelerId: string; label: string }) {
       <span className="dot" style={{ background: t.color, margin: 'auto' }} />
       <div className="row">
         <span style={{ color: 'var(--ink)' }}>{t.name}</span>
-        <span>{label}</span>
+        <span title="Valor total da passagem internacional: ida + volta">{label}</span>
         <span style={{ marginLeft: 'auto' }} className="num">
           <NumField
             width={96}
             value={t.intlFlight[trip.scenario]}
             min={0}
-            label={`Passagem de ${t.name} (${t.currency})`}
+            label={`Passagem internacional de ${t.name}, ida + volta (${t.currency})`}
             onChange={(v) => updateTraveler(t.id, { intlFlight: { ...t.intlFlight, [trip.scenario]: v } })}
           />
         </span>

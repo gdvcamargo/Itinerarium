@@ -69,14 +69,15 @@ Para o Gabriel, com a parte dele das despesas compartilhadas:
 
 | Cenário | Total | Sem a passagem internacional |
 |---|---|---|
-| Econômico | ~R$ 16,7 mil | ~R$ 10,7 mil |
-| Realista | ~R$ 21,2 mil | ~R$ 13,2 mil |
-| Conservador (passagem R$ 10 mil) | ~R$ 26,0 mil | ~R$ 16,0 mil |
+| Econômico (passagem R$ 6,5 mil) | ~R$ 17,2 mil | ~R$ 10,7 mil |
+| Realista (passagem R$ 7,5 mil) | ~R$ 20,7 mil | ~R$ 13,2 mil |
+| Conservador (passagem R$ 9 mil) | ~R$ 25,0 mil | ~R$ 16,0 mil |
 | Planilha original (Gemini) | R$ 28,1 mil | R$ 20,3 mil |
 
 Principais correções em relação à planilha:
 - Brasileiro não precisa de visto na China (isenção estendida até 31/12/2028) nem no Japão (até 29/09/2029, com passaporte eletrônico).
 - Basta o trecho Xangai→Tóquio só de ida, se a passagem for multi-destino.
+- Passagem internacional multi-destino (chega em Pequim, volta de Tóquio). Só ida, pelos menores preços vistos em 2026: GRU→Pequim R$ 3.300–3.800 e Tóquio→GRU R$ 3.300–3.500; Houston→Pequim US$ 405–630 e Tóquio→Houston US$ 285–700. Os cenários ficam em R$ 6,5 / 7,5 / 9 mil (Gabriel) e US$ 800 / 1.050 / 1.350 (Gustavo), já contando a alta de dezembro.
 - Comida e ingressos na China caem pela metade.
 - Câmbio atualizado (USD/BRL 5,50, USD/CNY 6,65, USD/JPY 160). O yuan valorizou, então a China ficou um pouco *mais cara* em reais.
 

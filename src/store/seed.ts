@@ -155,7 +155,9 @@ export function createSeedTrip(): Trip {
         currency: 'BRL',
         color: '#d28e05',
         home: { name: 'São Paulo (GRU)', lat: -23.4356, lng: -46.4731 },
-        intlFlight: { eco: 6000, real: 8000, cons: 10000 },
+        // Multi-destino GRU → PEK + HND/NRT → GRU. Só ida (mín. vistos em 2026): GRU→PEK R$ 3.300–3.800,
+        // TYO→GRU R$ 3.300–3.500. Dezembro é alta temporada, então o realista fica acima da soma dos mínimos.
+        intlFlight: { eco: 6500, real: 7500, cons: 9000 },
         intlFlightStatus: 'estimated',
       },
       {
@@ -164,8 +166,9 @@ export function createSeedTrip(): Trip {
         currency: 'USD',
         color: '#338ced',
         home: { name: 'Houston (IAH)', lat: 29.9902, lng: -95.3368 },
-        // IAH → PEK / HND → IAH: US$ 960–1.480 ida e volta (snapshots 2026); dezembro tende ao topo
-        intlFlight: { eco: 1050, real: 1300, cons: 1600 },
+        // Multi-destino IAH → PEK + HND/NRT → IAH. Só ida (mín. vistos em 2026): IAH→PEK US$ 405–630
+        // (sem voo direto), TYO→IAH US$ 285–700 (United/ANA têm direto Narita–Houston, mais caro).
+        intlFlight: { eco: 800, real: 1050, cons: 1350 },
         intlFlightStatus: 'estimated',
       },
     ],
