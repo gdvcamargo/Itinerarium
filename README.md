@@ -1,6 +1,6 @@
 # Itinerarium
 
-Planejador de viagem com globo 3D, roteiro editável e orçamento automático. O primeiro roteiro é **China + Japão, dezembro de 2027** (21 dias: Pequim → Xi'an → Chengdu → Xangai → Tóquio → Quioto/Nara → Tóquio), migrado da planilha `data/China 2027.ods` com os valores revisados.
+Planejador de viagem com globo 3D, roteiro editável e orçamento automático. O primeiro roteiro é **China + Japão, dezembro de 2027** (21 dias: Pequim → Xi'an → Chengdu → Xangai ✈ Osaka → Quioto (via Nara) → Hakone → Tóquio), migrado da planilha `data/China 2027.ods` com os valores revisados.
 
 ## O que tem
 
@@ -13,7 +13,7 @@ Planejador de viagem com globo 3D, roteiro editável e orçamento automático. O
 ### Como o orçamento é calculado
 
 - **Diárias automáticas**: cada parada gera hospedagem (quarto × noites, dividido entre os viajantes), comida e transporte local (por pessoa × dias), usando a tabela de diárias do país no cenário escolhido (Econômico / Realista / Conservador).
-- **Trechos**: sem preço informado, o app estima pela distância, calibrado com tarifas reais (G-train ~0,43 CNY/km, Shinkansen ~27 JPY/km, low-cost Xangai–Tóquio ~US$ 130). Digitar um preço fixa o valor.
+- **Trechos**: sem preço informado, o app estima pela distância, calibrado com tarifas reais (G-train ~0,43 CNY/km, Shinkansen ~27 JPY/km, low-cost Xangai–Osaka ~US$ 110). Digitar um preço fixa o valor.
 - **Passagem internacional**: por viajante e por cenário (multi-destino: ida para a 1ª cidade, volta da última).
 - **Ingressos**: pontos turísticos "planejados" entram no orçamento; os marcados como "ideia" ficam de fora.
 - **Despesas manuais e compras**, com divisão compartilhada, individual ou por pesos.
@@ -69,14 +69,15 @@ Para o Gabriel, com a parte dele das despesas compartilhadas:
 
 | Cenário | Total | Sem a passagem internacional |
 |---|---|---|
-| Econômico (passagem R$ 6,5 mil) | ~R$ 17,2 mil | ~R$ 10,7 mil |
-| Realista (passagem R$ 7,5 mil) | ~R$ 20,7 mil | ~R$ 13,2 mil |
-| Conservador (passagem R$ 9 mil) | ~R$ 25,0 mil | ~R$ 16,0 mil |
+| Econômico (passagem R$ 6,5 mil) | ~R$ 17,3 mil | ~R$ 10,8 mil |
+| Realista (passagem R$ 7,5 mil) | ~R$ 20,9 mil | ~R$ 13,4 mil |
+| Conservador (passagem R$ 9 mil) | ~R$ 25,1 mil | ~R$ 16,1 mil |
 | Planilha original (Gemini) | R$ 28,1 mil | R$ 20,3 mil |
 
 Principais correções em relação à planilha:
 - Brasileiro não precisa de visto na China (isenção estendida até 31/12/2028) nem no Japão (até 29/09/2029, com passaporte eletrônico).
-- Basta o trecho Xangai→Tóquio só de ida, se a passagem for multi-destino.
+- Basta o trecho Xangai→Osaka só de ida, se a passagem for multi-destino.
+- No Japão, a rota vai de oeste para leste (Osaka → Quioto → Hakone → Tóquio) e termina onde saem os voos de volta. Os trens custam ~¥16 mil por pessoa, contra ~¥28 mil no vai e volta Tóquio–Quioto–Tóquio.
 - Passagem internacional multi-destino (chega em Pequim, volta de Tóquio). Só ida, pelos menores preços vistos em 2026: GRU→Pequim R$ 3.300–3.800 e Tóquio→GRU R$ 3.300–3.500; Houston→Pequim US$ 405–630 e Tóquio→Houston US$ 285–700. Os cenários ficam em R$ 6,5 / 7,5 / 9 mil (Gabriel) e US$ 800 / 1.050 / 1.350 (Gustavo), já contando a alta de dezembro.
 - Comida e ingressos na China caem pela metade.
 - Câmbio atualizado (USD/BRL 5,50, USD/CNY 6,65, USD/JPY 160). O yuan valorizou, então a China ficou um pouco *mais cara* em reais.

@@ -13,9 +13,11 @@ describe('seed', () => {
     expect(totalDays(trip)).toBe(21);
     const s = schedule(trip);
     expect(s[0].arrive).toBe('2027-12-01');
-    expect(s.find((x) => x.id === 'tyo')!.dayStart).toBe(15);
-    expect(s.find((x) => x.id === 'kyo')!.dayStart).toBe(18);
-    expect(s[s.length - 1].days).toBe(2); // última noite + dia de partida
+    expect(s.find((x) => x.id === 'osa')!.dayStart).toBe(15);
+    expect(s.find((x) => x.id === 'kyo')!.dayStart).toBe(16);
+    expect(s.find((x) => x.id === 'hak')!.dayStart).toBe(18);
+    expect(s.find((x) => x.id === 'tyo')!.dayStart).toBe(19);
+    expect(s[s.length - 1].days).toBe(3); // 2 noites em Tóquio + dia de partida
   });
 
   it('cenários em ordem crescente e dentro das faixas da pesquisa', () => {
@@ -102,7 +104,7 @@ describe('rota → orçamento', () => {
   it('stopForDay respeita o dia de chegada', () => {
     const s = schedule(createSeedTrip());
     expect(stopForDay(s, 5)!.id).toBe('xian');
-    expect(stopForDay(s, 21)!.id).toBe('tyo2');
+    expect(stopForDay(s, 21)!.id).toBe('tyo');
   });
 });
 
