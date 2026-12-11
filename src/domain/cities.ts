@@ -87,6 +87,8 @@ const RAW: [string, string, string, number, number][] = [
   // Origens comuns
   ['São Paulo (GRU)', 'Guarulhos Sao Paulo', 'BR', -23.4356, -46.4731],
   ['Rio de Janeiro (GIG)', 'Galeao Rio', 'BR', -22.809, -43.2506],
+  ['Houston (IAH)', 'Houston IAH Texas', 'US', 29.9902, -95.3368],
+  ['Dallas (DFW)', 'Dallas DFW Texas', 'US', 32.8998, -97.0403],
   ['Los Angeles (LAX)', 'LAX', 'US', 33.9416, -118.4085],
   ['Nova York (JFK)', 'New York JFK', 'US', 40.6413, -73.7781],
   ['San Francisco (SFO)', 'SFO', 'US', 37.6213, -122.379],

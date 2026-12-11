@@ -63,12 +63,17 @@ const places: Place[] = [
   P('p26', 'kyo', 19, 'Kinkaku-ji (Pavilhão Dourado)', 'Patrimônio', 500, 'JPY', 'must'),
   P('p27', 'kyo', 19, 'Bosque de bambu de Arashiyama + Tenryu-ji', 'Natureza', 500, 'JPY', 'high'),
   P('p28', 'kyo', 19, 'Gion à noite', 'Tradição', 0, 'JPY', 'medium'),
-  P('p29', 'tyo2', 20, 'Nara: parque dos cervos + Todai-ji (bate-volta)', 'Patrimônio', 2240, 'JPY', 'high', 'Ingresso 800 + JR ida e volta ~1.440'),
+  P('p29', 'kyo', 18, 'Nara: parque dos cervos + Todai-ji (tarde)', 'Patrimônio', 2240, 'JPY', 'high', 'JR Nara Line: Fushimi Inari fica no caminho. Ingresso 800 + JR ida e volta ~1.440'),
   P('p30', 'tyo2', 21, 'Tsukiji Outer Market + Ginza', 'Gastronomia', 0, 'JPY', 'high'),
   P('p31', 'ctu', 9, 'Ópera de Sichuan (troca de máscaras)', 'Espetáculo', 180, 'CNY', 'low', undefined, 'idea'),
   P('p32', 'sha', 13, 'Shanghai Disneyland', 'Parque', 599, 'CNY', 'low', undefined, 'idea'),
   P('p33', 'tyo', 17, 'Shibuya Sky', 'Mirante', 2500, 'JPY', 'medium', undefined, 'idea'),
-  P('p34', 'tyo', 16, 'Bate-volta ao Monte Fuji (Kawaguchiko)', 'Natureza', 6000, 'JPY', 'medium', 'Ônibus ida e volta ~4.000 + extras', 'idea'),
+  P('p34', 'tyo', 16, 'Bate-volta ao Monte Fuji (Kawaguchiko)', 'Natureza', 6000, 'JPY', 'medium', 'Ônibus ida e volta ~4.000 + extras. Dezembro tem o céu mais limpo para ver o Fuji', 'idea'),
+  P('p35', 'tyo', 17, 'Hakone: onsen, lago Ashi e vista do Fuji', 'Natureza', 6100, 'JPY', 'high', 'Hakone Free Pass 2 dias saindo de Shinjuku. Vale 1 noite em ryokan entre Tóquio e Quioto', 'idea'),
+  P('p36', 'tyo', 16, 'Kamakura: Grande Buda + templos à beira-mar', 'Tradição', 2300, 'JPY', 'medium', 'Bate-volta de 1h de trem. Kotoku-in 300 + JR ida e volta ~2.000', 'idea'),
+  P('p37', 'tyo', 17, 'Nikko: santuário Toshogu entre cedros', 'Patrimônio', 4500, 'JPY', 'medium', 'Bate-volta de 2h pela Tobu. Pode ter neve em dezembro', 'idea'),
+  P('p38', 'kyo', 19, 'Osaka: Dotonbori + mercado Kuromon (noite)', 'Gastronomia', 1200, 'JPY', 'high', '15–30 min de Quioto. Ou termine a viagem em Osaka e voe de volta saindo de KIX', 'idea'),
+  P('p39', 'kyo', 19, 'Hiroshima + Miyajima (torii flutuante)', 'Patrimônio', 24000, 'JPY', 'low', 'Shinkansen de 1h40 de Quioto, ~11.000 cada trecho. Melhor com 1 noite lá', 'idea'),
 ];
 
 const E = (e: Omit<Expense, 'source' | 'updatedAt'> & { sourceUrl?: string }): Expense => ({
@@ -158,7 +163,8 @@ export function createSeedTrip(): Trip {
         name: 'Gustavo',
         currency: 'USD',
         color: '#338ced',
-        home: { name: 'Los Angeles (LAX)', lat: 33.9416, lng: -118.4085 },
+        home: { name: 'Houston (IAH)', lat: 29.9902, lng: -95.3368 },
+        // IAH → PEK / HND → IAH: US$ 960–1.480 ida e volta (snapshots 2026); dezembro tende ao topo
         intlFlight: { eco: 1050, real: 1300, cons: 1600 },
         intlFlightStatus: 'estimated',
       },
