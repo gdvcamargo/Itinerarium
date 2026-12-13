@@ -1,6 +1,6 @@
 # Itinerarium
 
-Planejador de viagem com globo 3D, roteiro editável e orçamento automático. O primeiro roteiro é **China + Japão, dezembro de 2027** (21 dias: Pequim → Xi'an → Chengdu → Xangai ✈ Osaka → Quioto (via Nara) → Hakone → Tóquio), migrado da planilha `data/China 2027.ods` com os valores revisados.
+Planejador de viagem com globo 3D, roteiro editável e orçamento automático. O primeiro roteiro é **China + Japão, dezembro de 2027** (21 dias: Pequim → Xi'an → Nanquim → Suzhou → Xangai ✈ Osaka → Quioto (via Nara) → Hakone → Tóquio), migrado da planilha `data/China 2027.ods` com os valores revisados.
 
 ## O que tem
 
