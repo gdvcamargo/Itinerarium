@@ -13,7 +13,9 @@ const SRC = {
 const stops: Stop[] = [
   { id: 'pek', name: 'Pequim', country: 'CN', lat: 39.9042, lng: 116.4074, nights: 4, notes: 'Hotel perto de Wangfujing / Dongcheng' },
   { id: 'xian', name: "Xi'an", country: 'CN', lat: 34.3416, lng: 108.9398, nights: 3, notes: 'Centro, perto da Torre do Sino' },
-  { id: 'ctu', name: 'Chengdu', country: 'CN', lat: 30.5728, lng: 104.0668, nights: 3, notes: 'Perto de Chunxi Road' },
+  // Roteiro "A enxuto": sem Chengdu e sem voo doméstico; Xi'an → Xangai só de trem-bala (~7 h no total, em 3 trechos)
+  { id: 'nkg', name: 'Nanquim', country: 'CN', lat: 32.0603, lng: 118.7969, nights: 2, notes: 'Xinjiekou ou perto de Fuzimiao (metrô até Nanjing South)' },
+  { id: 'szh', name: 'Suzhou', country: 'CN', lat: 31.2989, lng: 120.5853, nights: 1, notes: 'Centro antigo, perto da Pingjiang Road' },
   { id: 'sha', name: 'Xangai', country: 'CN', lat: 31.2304, lng: 121.4737, nights: 4, notes: "People's Square / Bund" },
   // Japão de oeste para leste: entra por Osaka (KIX) e sai de Tóquio, sem voltar pelo mesmo caminho
   { id: 'osa', name: 'Osaka', country: 'JP', lat: 34.6687, lng: 135.5013, nights: 1, notes: 'Namba / Dotonbori (trem Nankai direto do aeroporto KIX)' },
@@ -45,9 +47,14 @@ const places: Place[] = [
   P('p07', 'xian', 5, 'Bairro Muçulmano (noite)', 'Gastronomia', 0, 'CNY', 'high'),
   P('p08', 'xian', 6, 'Guerreiros de Terracota', 'Arqueologia', 120, 'CNY', 'must', 'Metrô linha 9 + ônibus'),
   P('p09', 'xian', 7, 'Muralha da cidade (de bicicleta)', 'História', 54, 'CNY', 'high', 'Bicicleta ~45 CNY à parte'),
-  P('p10', 'ctu', 8, 'Kuanzhai Xiangzi', 'Cultura', 0, 'CNY', 'medium'),
-  P('p11', 'ctu', 9, 'Base de Pesquisa dos Pandas Gigantes', 'Natureza', 55, 'CNY', 'must', 'Chegar na abertura, pandas ativos de manhã'),
-  P('p12', 'ctu', 10, 'Buda Gigante de Leshan (bate-volta)', 'Patrimônio mundial', 190, 'CNY', 'high', 'Ingresso 80 + trem ida e volta ~110'),
+  // Dia 8: trem Xi'an → Nanquim de manhã · 9 Nanquim · 10 Suzhou (1 h de trem) · 11 Xangai (30 min de trem)
+  P('p42', 'nkg', 8, 'Fuzimiao + Rio Qinhuai à noite', 'Cultura', 0, 'CNY', 'high', 'Passeio de barco no rio é opcional (~80 CNY)'),
+  P('p43', 'nkg', 9, 'Mausoléu de Sun Yat-sen (Montanha Púrpura)', 'História', 0, 'CNY', 'must', 'Gratuito com reserva online pelo passaporte'),
+  P('p44', 'nkg', 9, 'Muralha Ming — Portão Zhonghua', 'História', 50, 'CNY', 'high', 'Preço estimado'),
+  P('p45', 'nkg', 9, 'Memorial do Massacre de Nanquim', 'História', 0, 'CNY', 'medium', 'Gratuito com reserva; fecha às segundas'),
+  P('p46', 'szh', 10, 'Jardim do Administrador Humilde', 'Patrimônio mundial', 70, 'CNY', 'must', 'Preço estimado de baixa temporada. Reservar online, lota'),
+  P('p47', 'szh', 10, 'Pingjiang Road + canais', 'Tradição', 0, 'CNY', 'high'),
+  P('p48', 'szh', 10, 'Museu de Suzhou (I. M. Pei)', 'Arquitetura', 0, 'CNY', 'medium', 'Gratuito com reserva; fecha às segundas'),
   P('p13', 'sha', 11, 'The Bund à noite', 'Cartão-postal', 0, 'CNY', 'must'),
   P('p14', 'sha', 12, 'Cruzeiro no Rio Huangpu', 'Passeio', 120, 'CNY', 'high'),
   P('p15', 'sha', 12, 'Nanjing Road', 'Compras', 0, 'CNY', 'medium'),
@@ -71,7 +78,7 @@ const places: Place[] = [
   P('p22', 'tyo', 20, 'Akihabara', 'Tecnologia', 0, 'JPY', 'medium'),
   P('p30', 'tyo', 21, 'Tsukiji Outer Market (café da manhã)', 'Gastronomia', 0, 'JPY', 'high'),
   P('p24', 'tyo', 21, 'teamLab Planets (Toyosu)', 'Arte digital', 4200, 'JPY', 'high', 'Perto de Tsukiji e no caminho de Haneda. Comprar com antecedência'),
-  P('p31', 'ctu', 9, 'Ópera de Sichuan (troca de máscaras)', 'Espetáculo', 180, 'CNY', 'low', undefined, 'idea'),
+  P('p31', 'sha', 14, 'Hangzhou: Lago Oeste (bate-volta)', 'Natureza', 146, 'CNY', 'medium', 'Trem-bala de ~1 h saindo de Hongqiao, ~73 CNY cada trecho', 'idea'),
   P('p32', 'sha', 13, 'Shanghai Disneyland', 'Parque', 599, 'CNY', 'low', undefined, 'idea'),
   P('p33', 'tyo', 19, 'Shibuya Sky', 'Mirante', 2500, 'JPY', 'medium', undefined, 'idea'),
   P('p34', 'hak', 18, 'Kawaguchiko (Monte Fuji) no lugar de Hakone', 'Natureza', 6000, 'JPY', 'medium', 'Vista mais de perto do Fuji, mas sem o circuito de onsen e lago de Hakone', 'idea'),
@@ -96,7 +103,7 @@ const expenses: Expense[] = [
 ];
 
 const shop: ShopItem[] = [
-  { id: 's01', name: 'Chás de Sichuan / Pu’er', stopId: 'ctu', price: { amount: 300, currency: 'CNY' }, travelerId: 'gabriel', bought: false },
+  { id: 's01', name: 'Chá Longjing / Pu’er', stopId: 'sha', price: { amount: 300, currency: 'CNY' }, travelerId: 'gabriel', bought: false },
   { id: 's02', name: 'Lembranças de Xi’an', stopId: 'xian', price: { amount: 200, currency: 'CNY' }, travelerId: 'gabriel', bought: false },
   { id: 's03', name: 'Eletrônicos / gadgets em Akihabara', stopId: 'tyo', price: { amount: 15000, currency: 'JPY' }, travelerId: 'gabriel', bought: false },
   { id: 's04', name: 'Presentes e gadgets', stopId: 'tyo', price: { amount: 200, currency: 'USD' }, travelerId: 'gustavo', bought: false },
@@ -185,8 +192,9 @@ export function createSeedTrip(): Trip {
     stops,
     legs: {
       'pek>xian': { mode: 'train', price: { amount: 515, currency: 'CNY' }, durationH: 4.5, carrier: 'G-train 2ª classe', status: 'estimated' },
-      'xian>ctu': { mode: 'train', price: { amount: 263, currency: 'CNY' }, durationH: 3.3, carrier: 'G-train 2ª classe (Qinling)', status: 'estimated' },
-      'ctu>sha': { mode: 'flight', status: 'estimated', notes: 'TFU → SHA; trem noturno é alternativa' },
+      'xian>nkg': { mode: 'train', price: { amount: 520, currency: 'CNY' }, durationH: 5, carrier: 'G-train 2ª classe (Xi\'an Norte → Nanjing Sul)', status: 'estimated', notes: 'Estimativa (Xi\'an–Luoyang + Luoyang–Nanjing 396). Confirmar no 12306/Trip.com' },
+      'nkg>szh': { mode: 'train', durationH: 1, carrier: 'G-train 2ª classe', status: 'estimated' },
+      'szh>sha': { mode: 'train', durationH: 0.5, carrier: 'G-train 2ª classe (Suzhou → Hongqiao)', status: 'estimated' },
       'sha>osa': { mode: 'flight', status: 'estimated', carrier: 'Spring / Peach (low-cost)', notes: 'PVG → KIX; só ida US$ 65–120 (preço parecido com Xangai→Tóquio)' },
       'osa>kyo': { mode: 'train', price: { amount: 1400, currency: 'JPY' }, durationH: 1.5, carrier: 'Kintetsu + JR Nara Line (via Nara)', status: 'estimated', notes: 'Parando em Nara e Fushimi Inari no caminho' },
       'kyo>hak': { mode: 'train', price: { amount: 12100, currency: 'JPY' }, durationH: 2.3, carrier: 'Shinkansen Hikari até Odawara', status: 'estimated', notes: 'https://ekitan.com/en/article/kyoto-to-odawara-shinkansen · de Odawara a Hakone o Free Pass cobre' },
